@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kobeni's Bad Day - Mood Board</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: #1a1a2e;
+            color: #eaeaea;
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        h1 {
+            color: #ff6b9d;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(255,107,157,0.5);
+        }
+        .subtitle {
+            color: #888;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+        .categories {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .category-btn {
+            background: #16213e;
+            border: 1px solid #ff6b9d;
+            color: #ff6b9d;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .category-btn:hover, .category-btn.active {
+            background: #ff6b9d;
+            color: #1a1a2e;
+        }
+        .mood-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .mood-item {
+            background: #16213e;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .mood-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(255,107,157,0.2);
+        }
+        .mood-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            cursor: pointer;
+        }
+        .mood-item .info {
+            padding: 12px;
+        }
+        .mood-item .title {
+            color: #ff6b9d;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .mood-item .desc {
+            color: #888;
+            font-size: 0.9em;
+        }
+        .mood-item .tag {
+            display: inline-block;
+            background: rgba(255,107,157,0.2);
+            color: #ff6b9d;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.75em;
+            margin-top: 8px;
+        }
+        .drop-zone {
+            border: 2px dashed #ff6b9d;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            transition: all 0.3s;
+        }
+        .drop-zone:hover, .drop-zone.dragover {
+            background: rgba(255,107,157,0.1);
+            border-color: #ff9d3d;
+        }
+        .drop-zone input {
+            display: none;
+        }
+        .add-btn {
+            background: linear-gradient(135deg, #ff6b9d, #ff9d3d);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: transform 0.3s;
+        }
+        .add-btn:hover {
+            transform: scale(1.05);
+        }
+        /* Lightbox */
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .lightbox img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 8px;
+        }
+        .lightbox.active {
+            display: flex;
+        }
+    </style>
+</head>
+<body>
+    <h1>👁️‍🗨️ KOBENI'S BAD DAY — Mood Board</h1>
+    <p class="subtitle">Survival horror inspiration • Old school RE/SH vibes • Soviet dread</p>
+    
+    <div class="drop-zone" id="dropZone">
+        <p style="margin-bottom: 15px;">Drop images here or click to add</p>
+        <input type="file" id="fileInput" accept="image/*" multiple>
+        <button class="add-btn" onclick="document.getElementById('fileInput').click()">+ Add Reference</button>
+    </div>
+    
+    <div class="categories">
+        <button class="category-btn active" data-cat="all">All</button>
+        <button class="category-btn" data-cat="architecture">Soviet Architecture</button>
+        <button class="category-btn" data-cat="horror">Horror Atmosphere</button>
+        <button class="category-btn" data-cat="character">Character Design</button>
+        <button class="category-btn" data-cat="lighting">Lighting & Mood</button>
+        <button class="category-btn" data-cat="color">Color Palette</button>
+        <button class="category-btn" data-cat="ui">UI Reference</button>
+    </div>
+    
+    <div class="mood-grid" id="moodGrid">
+        <!-- Items will be added here -->
+    </div>
+    
+    <div class="lightbox" id="lightbox" onclick="this.classList.remove('active')">
+        <img id="lightboxImg" src="">
+    </div>
+    
+    <script>
+        const grid = document.getElementById('moodGrid');
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+        
+        // Sample items for demo
+        const sampleItems = [
+            { title: "Soviet Apartment Block", desc: "Brutalist residential architecture", cat: "architecture", img: "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=400" },
+            { title: "Foggy Corridor", desc: "Silent Hill vibes", cat: "horror", img: "https://images.unsplash.com/photo-1509248961895-b1f6f90a8c20?w=400" },
+            { title: "Industrial Pipes", desc: "Basement machinery", cat: "architecture", img: "https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=400" },
+            { title: "Cold Blue Lighting", desc: "Underground atmosphere", cat: "lighting", img: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=400" },
+        ];
+        
+        function addItem(item) {
+            const div = document.createElement('div');
+            div.className = 'mood-item';
+            div.dataset.cat = item.cat || 'all';
+            div.innerHTML = `
+                <img src="${item.img}" onclick="openLightbox('${item.img}')">
+                <div class="info">
+                    <div class="title">${item.title}</div>
+                    <div class="desc">${item.desc}</div>
+                    <span class="tag">${item.cat}</span>
+                </div>
+            `;
+            grid.appendChild(div);
+        }
+        
+        function openLightbox(src) {
+            lightboxImg.src = src;
+            lightbox.classList.add('active');
+        }
+        
+        // Load samples
+        sampleItems.forEach(addItem);
+        
+        // Category filter
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const cat = btn.dataset.cat;
+                document.querySelectorAll('.mood-item').forEach(item => {
+                    item.style.display = cat === 'all' || item.dataset.cat === cat ? 'block' : 'none';
+                });
+            });
+        });
+        
+        // Drag and drop
+        dropZone.addEventListener('dragover', e => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', e => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+        
+        fileInput.addEventListener('change', e => handleFiles(e.target.files));
+        
+        function handleFiles(files) {
+            [...files].forEach(file => {
+                if (!file.type.startsWith('image/')) return;
+                const reader = new FileReader();
+                reader.onload = e => {
+                    addItem({
+                        title: file.name.replace(/\.[^/.]+$/, ''),
+                        desc: 'Added to mood board',
+                        cat: 'all',
+                        img: e.target.result
+                    });
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+    </script>
+</body>
+</html>
